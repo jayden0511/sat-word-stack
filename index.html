@@ -63,6 +63,10 @@ main{max-width:680px;margin:auto;padding:0 max(4vw,16px) 40px}
 .score{font:400 64px/1 "DM Serif Display",serif;margin:8px 0}
 #who{display:flex;gap:10px;align-items:center}#who button{background:transparent;color:var(--on);border:1.5px solid #ffffff55;min-height:34px;padding:2px 12px;font-size:14px}
 body.picking nav,body.picking #sub,body.picking #who,#who[hidden]{display:none}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pood{display:block;width:120px;height:120px;flex:none}.pood.hd{width:64px;height:64px;margin:-6px 0 0;filter:drop-shadow(0 4px 6px #0003)}
+.pood.big{width:150px;height:150px;margin:0 auto}.pood.mid{width:96px;height:96px;margin:0 auto}
+@media (prefers-reduced-motion:no-preference){.pood.big,.pood.mid{animation:hop 1.4s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) rotate(-3deg)}}}
 .hnav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:44px}
 .hnav button{background:var(--band);color:var(--on);min-height:44px;padding:6px 14px}.hnav button:disabled{opacity:.4;cursor:default}
 .hnav span{color:var(--on);font-size:14px}
@@ -85,8 +89,33 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:12px 14px;bord
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="poodle" viewBox="0 0 200 200">
+  <g fill="#d99a5f">
+    <circle cx="152" cy="128" r="13"/><circle cx="160" cy="118" r="9"/>
+    <rect x="68" y="160" width="20" height="30" rx="10"/><rect x="112" y="160" width="20" height="30" rx="10"/>
+  </g>
+  <g fill="#e8b07a">
+    <ellipse cx="100" cy="150" rx="44" ry="32"/>
+    <circle cx="66" cy="146" r="16"/><circle cx="134" cy="146" r="16"/><circle cx="80" cy="128" r="16"/><circle cx="120" cy="128" r="16"/><circle cx="100" cy="172" r="16"/>
+    <circle cx="78" cy="186" r="12"/><circle cx="122" cy="186" r="12"/>
+    <circle cx="100" cy="40" r="22"/><circle cx="80" cy="50" r="17"/><circle cx="120" cy="50" r="17"/><circle cx="90" cy="32" r="14"/><circle cx="110" cy="32" r="14"/>
+  </g>
+  <g fill="#d99a5f">
+    <circle cx="58" cy="90" r="17"/><circle cx="54" cy="110" r="16"/><circle cx="58" cy="128" r="14"/>
+    <circle cx="142" cy="90" r="17"/><circle cx="146" cy="110" r="16"/><circle cx="142" cy="128" r="14"/>
+  </g>
+  <ellipse cx="100" cy="84" rx="38" ry="34" fill="#efbf8c"/>
+  <ellipse cx="100" cy="104" rx="20" ry="15" fill="#f8dcb8"/>
+  <circle cx="78" cy="100" r="7" fill="#ff9fb0" opacity=".55"/><circle cx="122" cy="100" r="7" fill="#ff9fb0" opacity=".55"/>
+  <circle cx="86" cy="84" r="6.5" fill="#2a1a12"/><circle cx="114" cy="84" r="6.5" fill="#2a1a12"/>
+  <circle cx="88.2" cy="81.6" r="2.2" fill="#fff"/><circle cx="116.2" cy="81.6" r="2.2" fill="#fff"/>
+  <ellipse cx="100" cy="97" rx="6.5" ry="4.8" fill="#2a1a12"/>
+  <path d="M92 106 Q100 113 108 106" fill="none" stroke="#2a1a12" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M97 109 Q100 117 103 109 Z" fill="#ff7a93"/>
+  <g fill="#ff6f91"><path d="M100 22 L84 12 L84 32 Z"/><path d="M100 22 L116 12 L116 32 Z"/><circle cx="100" cy="22" r="5"/></g>
+</symbol></defs></svg>
 <header>
-  <h1>SAT Word Stack</h1>
+  <div class="ttl"><h1>SAT Word Stack</h1><svg class="pood hd" aria-hidden="true"><use href="#poodle"/></svg></div>
   <p class="sub" id="sub">Loading your words…</p>
   <p class="sub" id="who" hidden></p>
   <p class="sub" id="trial" hidden style="background:var(--hl);color:#15192b;border-radius:10px;padding:6px 10px;font-weight:600">Trial mode: nothing is saved. Reloading the page starts over.</p>
@@ -99,7 +128,7 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:12px 14px;bord
   </nav>
 </header>
 <main>
-  <section class="panel" id="p-pick"><div class="box"><h2>Who's studying?</h2><p class="small">Each person gets their own progress on this device.</p><div id="names" class="opts"></div>
+  <section class="panel" id="p-pick"><div class="box"><svg class="pood mid" aria-hidden="true"><use href="#poodle"/></svg><h2 style="text-align:center">Who's studying?</h2><p class="small">Each person gets their own progress on this device.</p><div id="names" class="opts"></div>
     <form id="addForm" style="display:flex;gap:8px;margin-top:14px"><input id="newName" maxlength="20" placeholder="Add a name" autocomplete="off" style="flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--rule);background:transparent;color:var(--ink)"><button class="go" type="submit">Add</button></form></div></section>
   <section class="panel on" id="p-study">
     <div class="meter"><span id="todayTxt">Today: 0 done</span><div class="bar"><i id="todayBar" style="width:0"></i></div></div>
@@ -191,7 +220,7 @@ function renderTests(){
   }
   if(T){
     const n=T.qs.length,pct=Math.round(T.right/n*100);
-    el.innerHTML=`<div class="box"><h2>Test ${T.b+1} done</h2><div class="score">${T.right}/${n}</div><p>${pct>=90?'Excellent! These words are sticking.':pct>=70?'Nice work. The missed words will show up again tomorrow.':'Keep going. The missed words will come back tomorrow for extra practice.'}</p>${T.missed.length?`<p><span class="lbl">Missed</span>${T.missed.map(i=>`<b>${esc(W[i].word)}</b>: ${esc(W[i].meaning)}`).join('<br>')}</p>`:''}<div class="acts"><button class="go" id="tRe">Retake</button><button class="go" id="tBack">All tests</button></div></div>`;
+    el.innerHTML=`<div class="box"><svg class="pood mid" aria-hidden="true"><use href="#poodle"/></svg><h2>Test ${T.b+1} done</h2><div class="score">${T.right}/${n}</div><p>${pct>=90?'Excellent! These words are sticking.':pct>=70?'Nice work. The missed words will show up again tomorrow.':'Keep going. The missed words will come back tomorrow for extra practice.'}</p>${T.missed.length?`<p><span class="lbl">Missed</span>${T.missed.map(i=>`<b>${esc(W[i].word)}</b>: ${esc(W[i].meaning)}`).join('<br>')}</p>`:''}<div class="acts"><button class="go" id="tRe">Retake</button><button class="go" id="tBack">All tests</button></div></div>`;
     const b=T.b;$('tRe').onclick=()=>startTest(b);$('tBack').onclick=()=>{T=null;renderTests()};return;
   }
   const nb=blocks(),left=BLOCK-(S.order.length%BLOCK);
@@ -302,7 +331,7 @@ function renderCard(){
   if(!cur){
     const allCore=coreW().every(c=>st(c.id));
     el.className='card done';
-    el.innerHTML=`<div class="word"><mark>All done</mark></div>${QR&&QR.done?`<p><b>Quick quiz: ${QR.right} of ${QR.total} right on the first try.</b>${QR.missed.size?' The missed words will come back tomorrow.':''}</p>`:''}<p>${sessionDone?`You studied ${sessionDone} cards today. `:''}Come back tomorrow for your next set. Short daily practice beats cramming.</p>${allCore?'':`<button class="reveal" id="more">Learn ${3} more new words</button>`}`;
+    el.innerHTML=`<svg class="pood big" aria-hidden="true"><use href="#poodle"/></svg><div class="word"><mark>All done</mark></div>${QR&&QR.done?`<p><b>Quick quiz: ${QR.right} of ${QR.total} right on the first try.</b>${QR.missed.size?' The missed words will come back tomorrow.':''}</p>`:''}<p>${sessionDone?`You studied ${sessionDone} cards today. `:''}Come back tomorrow for your next set. Short daily practice beats cramming.</p>${allCore?'':`<button class="reveal" id="more">Learn ${3} more new words</button>`}`;
     const m=$('more'); if(m) m.onclick=()=>{S.days[dayKey()]=S.days[dayKey()]||{r:0,c:0,n:0};S.days[dayKey()].n-=3;QR=null;buildQueue();next()};
     return;
   }
