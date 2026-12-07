@@ -67,6 +67,8 @@ body.picking nav,body.picking #sub,body.picking #who,#who[hidden]{display:none}
 .pood{display:block;width:120px;height:120px;flex:none}.pood.hd{width:64px;height:64px;margin:-6px 0 0;filter:drop-shadow(0 4px 6px #0003)}
 .pood.big{width:150px;height:150px;margin:0 auto}.pood.mid{width:96px;height:96px;margin:0 auto}
 @media (prefers-reduced-motion:no-preference){.pood.big,.pood.mid{animation:hop 1.4s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-8px) rotate(-3deg)}}}
+.bubble{background:var(--hl);color:#15192b;border-radius:16px;padding:8px 14px;font-weight:600;text-align:center;margin:6px auto 4px;width:fit-content;max-width:100%;position:relative}
+.bubble::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--hl)}
 .hnav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:44px}
 .hnav button{background:var(--band);color:var(--on);min-height:44px;padding:6px 14px}.hnav button:disabled{opacity:.4;cursor:default}
 .hnav span{color:var(--on);font-size:14px}
@@ -136,7 +138,7 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:12px 14px;bord
   </nav>
 </header>
 <main>
-  <section class="panel" id="p-pick"><div class="box"><svg class="pood mid" aria-hidden="true"><use href="#poodle"/></svg><h2 style="text-align:center">Who's studying?</h2><p class="small">Each person gets their own progress on this device.</p><div id="names" class="opts"></div>
+  <section class="panel" id="p-pick"><div class="box"><svg class="pood mid" aria-hidden="true"><use href="#poodle"/></svg><p class="bubble">Hi! I'm Coco. Let's learn words together!</p><h2 style="text-align:center">Who's studying?</h2><p class="small">Each person gets their own progress on this device.</p><div id="names" class="opts"></div>
     <form id="addForm" style="display:flex;gap:8px;margin-top:14px"><input id="newName" maxlength="20" placeholder="Add a name" autocomplete="off" style="flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--rule);background:transparent;color:var(--ink)"><button class="go" type="submit">Add</button></form></div></section>
   <section class="panel on" id="p-study">
     <div class="meter"><span id="todayTxt">Today: 0 done</span><div class="bar"><i id="todayBar" style="width:0"></i></div></div>
@@ -228,7 +230,7 @@ function renderTests(){
   }
   if(T){
     const n=T.qs.length,pct=Math.round(T.right/n*100);
-    el.innerHTML=`<div class="box"><svg class="pood mid" aria-hidden="true"><use href="#poodle"/></svg><h2>Test ${T.b+1} done</h2><div class="score">${T.right}/${n}</div><p>${pct>=90?'Excellent! These words are sticking.':pct>=70?'Nice work. The missed words will show up again tomorrow.':'Keep going. The missed words will come back tomorrow for extra practice.'}</p>${T.missed.length?`<p><span class="lbl">Missed</span>${T.missed.map(i=>`<b>${esc(W[i].word)}</b>: ${esc(W[i].meaning)}`).join('<br>')}</p>`:''}<div class="acts"><button class="go" id="tRe">Retake</button><button class="go" id="tBack">All tests</button></div></div>`;
+    el.innerHTML=`<div class="box"><svg class="pood mid" aria-hidden="true"><use href="#poodle"/></svg><p class="bubble">${pct>=90?'Woof woof! Coco is so proud of you!':pct>=70?'Great work! Coco is cheering for you!':'Coco believes in you. Let\'s keep practicing!'}</p><h2>Test ${T.b+1} done</h2><div class="score">${T.right}/${n}</div><p>${pct>=90?'Excellent! These words are sticking.':pct>=70?'Nice work. The missed words will show up again tomorrow.':'Keep going. The missed words will come back tomorrow for extra practice.'}</p>${T.missed.length?`<p><span class="lbl">Missed</span>${T.missed.map(i=>`<b>${esc(W[i].word)}</b>: ${esc(W[i].meaning)}`).join('<br>')}</p>`:''}<div class="acts"><button class="go" id="tRe">Retake</button><button class="go" id="tBack">All tests</button></div></div>`;
     const b=T.b;$('tRe').onclick=()=>startTest(b);$('tBack').onclick=()=>{T=null;renderTests()};return;
   }
   const nb=blocks(),left=BLOCK-(S.order.length%BLOCK);
@@ -339,7 +341,7 @@ function renderCard(){
   if(!cur){
     const allCore=coreW().every(c=>st(c.id));
     el.className='card done';
-    el.innerHTML=`<svg class="pood big" aria-hidden="true"><use href="#poodle"/></svg><div class="word"><mark>All done</mark></div>${QR&&QR.done?`<p><b>Quick quiz: ${QR.right} of ${QR.total} right on the first try.</b>${QR.missed.size?' The missed words will come back tomorrow.':''}</p>`:''}<p>${sessionDone?`You studied ${sessionDone} cards today. `:''}Come back tomorrow for your next set. Short daily practice beats cramming.</p>${allCore?'':`<button class="reveal" id="more">Learn ${3} more new words</button>`}`;
+    el.innerHTML=`<svg class="pood big" aria-hidden="true"><use href="#poodle"/></svg><p class="bubble">Great job${profile?', '+esc(profile):''}! Coco is proud of you!</p><div class="word"><mark>All done</mark></div>${QR&&QR.done?`<p><b>Quick quiz: ${QR.right} of ${QR.total} right on the first try.</b>${QR.missed.size?' The missed words will come back tomorrow.':''}</p>`:''}<p>${sessionDone?`You studied ${sessionDone} cards today. `:''}Come back tomorrow for your next set. Short daily practice beats cramming.</p>${allCore?'':`<button class="reveal" id="more">Learn ${3} more new words</button>`}`;
     const m=$('more'); if(m) m.onclick=()=>{S.days[dayKey()]=S.days[dayKey()]||{r:0,c:0,n:0};S.days[dayKey()].n-=3;QR=null;buildQueue();next()};
     return;
   }
