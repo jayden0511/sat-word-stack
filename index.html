@@ -197,7 +197,7 @@ function answer(ok){
   sessionDone++; hist.push({id,ok}); viewBack=-1;
   queue.shift();
   if(!ok) queue.splice(Math.min(3,queue.length),0,id); // see it again soon
-  scheduleSave(); if(!queue.length&&mode==='flash')startQR(); next(); renderBanner();
+  scheduleSave(); if(!queue.length&&mode==='flash'&&!(S.days[dayKey()]||{}).q)startQR(dailyQuiz()); next(); renderBanner();
   if(auto&&QR&&!QR.done){const q=QR.qs[QR.i];say([q.rev?q.w.meaning:q.w.word])}
   else if(auto&&cur) say([mode==='quiz'&&cur._q?.rev?cur.meaning:cur.word]); else stopSay();
 }
@@ -287,29 +287,30 @@ const wordRow=(inner,style='',pw=null)=>`<div class="wrow"><div class="wd"><div 
 function tag(w){const s=st(w.id);return `<div class="tag"><span>${s?(s[3]?`Missed ${s[3]}×`:'Review'):'New word'}</span><span>${isCore(w)?'Core':'Stretch'}${w.lists>1?` · on ${w.lists} lists`:''}</span></div>`}
 // daily quiz = today's new words + the previous study day's new words
 function dailyQuiz(){
-  const k=dayKey(),t=S.newBy[k]||[],prev=Object.keys(S.newBy).filter(d=>d<k&&S.newBy[d].length).sort().pop();
-  const ids=[...new Set([...t,...(prev?S.newBy[prev]:[])])];
-  return ids.length?{ids,label:prev?'Today + last study day':"Today's words"}:{ids:[...new Set(hist.map(h=>h.id))],label:"Today's words"};
+  // at most PER_DAY*2 (10) words: today's first 5 new + the last study day's first 5 new
+  const k=dayKey(),t=(S.newBy[k]||[]).slice(0,PER_DAY),prev=Object.keys(S.newBy).filter(d=>d<k&&S.newBy[d].length).sort().pop();
+  const ids=[...new Set([...t,...(prev?S.newBy[prev].slice(0,PER_DAY):[])])];
+  return ids.length?{ids,label:prev?'Today + last study day':"Today's words"}:{ids:[...new Set(hist.map(h=>h.id))].slice(0,PER_DAY*2),label:"Today's words"};
 }
 function startQR(set){
-  if(!set)set=quizFrom===0?dailyQuiz():{ids:[...new Set(hist.slice(quizFrom).map(h=>h.id))],label:'Extra words'};
+  if(!set)set=dailyQuiz();
   const ids=set.ids;quizFrom=hist.length;
-  QR=ids.length?{label:set.label,qs:ids.sort(()=>Math.random()-.5).map(i=>makeQ(W[i])),i:0,picked:null,right:0,missed:new Set(),total:ids.length,done:false}:null;
+  QR=ids.length?{label:set.label,qs:ids.sort(()=>Math.random()-.5).map(i=>makeQ(W[i])),i:0,picked:null,right:0,missed:new Set(),solved:new Set(),total:ids.length,done:false}:null;
 }
 function renderQR(el){
   const q=QR.qs[QR.i],w=q.w,pk=QR.picked;
   el.className='card';
-  el.innerHTML=`<div class="tag"><span>Quick quiz · ${Math.min(QR.i+1,QR.qs.length)} of ${QR.qs.length}</span><span>${esc(QR.label)}</span></div>`+
+  el.innerHTML=`<div class="tag"><span>Quick quiz · ${QR.total-QR.solved.size} of ${QR.total} word${QR.total===1?'':'s'} left${q.retry?' · try again':''}</span><span>${esc(QR.label)}</span></div>`+
     (q.rev?`<p class="small">Which word means…</p>`+wordRow(esc(w.meaning),' style="font-size:clamp(24px,7vw,32px)"',pk!==null?w:null):`<p class="small">What does this word mean?</p>`+wordRow(`<mark>${esc(w.word)}</mark>`,'',w))+
     `<div class="opts">${q.opts.map((o,i)=>{let c='';if(pk!==null){if(o.id===w.id)c='right';else if(i===pk)c='wrong'}return `<button data-i="${i}" class="${c}" ${pk!==null?'disabled':''}>${esc(q.rev?o.word:o.meaning)}</button>`}).join('')}</div>`+
     (pk!==null?back(w)+`<button class="next" id="qNext">${QR.i+1<QR.qs.length?'Next':'Finish'}</button>`:'');
   el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
     QR.picked=+b.dataset.i;const ok=q.opts[QR.picked].id===w.id;
-    if(ok){if(!QR.missed.has(w.id)&&!q.retry)QR.right++}
+    if(ok){QR.solved.add(w.id);if(!QR.missed.has(w.id)&&!q.retry)QR.right++}
     else{if(!QR.missed.has(w.id)){QR.missed.add(w.id);const c=S.cards[w.id];if(c){c[0]=1;c[1]=today+1;c[3]++;scheduleSave()}}QR.qs.push(Object.assign(makeQ(w),{retry:true}))}
     renderCard();if(auto)say(linesFor(w,true))});
   wireSpk(()=>say(pk!==null?linesFor(w,true):[q.rev?w.meaning:w.word]));
-  if(pk!==null)$('qNext').onclick=()=>{QR.i++;QR.picked=null;if(QR.i>=QR.qs.length)QR.done=true;renderCard();
+  if(pk!==null)$('qNext').onclick=()=>{QR.i++;QR.picked=null;if(QR.i>=QR.qs.length){QR.done=true;const k=dayKey();S.days[k]=S.days[k]||{r:0,c:0,n:0};if(!S.days[k].q){S.days[k].q=1;scheduleSave()}}renderCard();
     if(auto&&!QR.done){const n=QR.qs[QR.i];say([n.rev?n.w.meaning:n.w.word])}else stopSay()};
 }
 function renderHnav(){
